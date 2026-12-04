@@ -131,7 +131,9 @@ export function inputNegate(): void {
 // Очистить ввод
 export function clearEntry(): void {
 if (state.error) return;
-if (state.previous == null ) state.display = "0"
-if (state.previous != null && state.pendingOp) 
-state.previous = Number(state.display);
+if (state.previous == null ) state.display = "0"// Если введено только первое число
+if (state.previous != null && state.pendingOp != null){// Если введена операция
+    state.pendingOp = null;
+//state.previous = Number(state.display);
+}
 }
