@@ -4,6 +4,3 @@ import { loadKey } from "./app/calculatorStd/setup";
 
 initTheme();
 loadKey();
-
-
-

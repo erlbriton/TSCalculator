@@ -17,7 +17,7 @@ export function inputDigit(digit: string): void {
     if (state.overwrite) {// Если на экране "0"
         state.display = digit;
         state.overwrite = false;
-    } else {// (overwrite = false), значит нужно дописывать
+    } else {// (overwrite == false), значит нужно дописывать
         if (state.display === "0") {
             state.display = digit;
         } else {// Если на экране не "0"
@@ -43,7 +43,7 @@ export function inputEquals(): void {
     if (state.overwrite) {
         second = state.previous!
     }
-    else { second = Number(state.display) }
+    else { second = Number(state.display.replace(",", ".")) }
     switch (state.pendingOp) {
         case "+":
             result = state.previous! + second; // Сложение
@@ -76,7 +76,11 @@ state.overwrite = true;         // Включаем флаг, чтобы сле�
 
 // Сброс всего
 export function clear(): void {
-
+state.error = false;
+state.display = "0";
+state.overwrite = true;
+state.pendingOp = null;
+state.previous = null;
 }
 
 // Десятичная точка
@@ -89,4 +93,45 @@ export function inputPoint(): void {
         if (state.display.includes(",")) return;
         state.display += ",";
     }
+}
+
+// Квадратный корень
+export function inputSqrt(): void {
+    if (state.error) return;
+    const num = Number(state.display.replace(",", "."));
+    const result = Math.sqrt(num);
+    state.display = String(result);
+    // Проверяем, что корень брался не из отрицательного числа
+    if (isNaN(result)) {
+    state.display = "error";
+    state.error = true;
+    return;
+}
+state.overwrite = true;
+}
+
+// Обратная величина
+export function inputReciprocal(): void {
+    if (state.error) return;
+    const num = Number(state.display.replace(",", "."));
+    const result = 1 / num;
+    state.display = String(result);
+    state.overwrite = true;
+}
+
+// Смена знака
+export function inputNegate(): void {
+    if (state.error) return;
+    const num = Number(state.display.replace(",", "."));
+    const result = -1 * num;
+    state.display = String(result);
+    state.overwrite = true;
+}
+
+// Очистить ввод
+export function clearEntry(): void {
+if (state.error) return;
+if (state.previous == null ) state.display = "0"
+if (state.previous != null && state.pendingOp) 
+state.previous = Number(state.display);
 }
