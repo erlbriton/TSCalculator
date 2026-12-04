@@ -130,10 +130,23 @@ export function inputNegate(): void {
 
 // Очистить ввод
 export function clearEntry(): void {
-if (state.error) return;
-if (state.previous == null ) state.display = "0"// Если введено только первое число
-if (state.previous != null && state.pendingOp != null){// Если введена операция
-    state.pendingOp = null;
-//state.previous = Number(state.display);
-}
+    if (state.error) return;
+    // Если операции нет, CE работает как обычная очистка экрана
+    if (state.previous == null) {
+        state.display = "0";
+        state.overwrite = true;
+    }
+    // Если нужно стереть операцию
+    if (state.pendingOp !== null && state.overwrite === true) {
+        // Если нажата операция (например, экран "5 +"):
+        state.pendingOp = null; // Удаляем операцию из памяти
+        state.previous = null;  // Забываем первое число (возвращаемся в режим его ввода)
+        state.display = state.display.slice(0, -2); // Отрезаем от экрана " +" (остается "5")
+        state.overwrite = false; // Выключаем замену, чтобы можно было дописывать цифры к "5"
+    }
+    // Если нужно стереть второе число
+    if (state.pendingOp !== null && state.overwrite === false) {
+        state.display = (String(state.previous) + " " + String(state.pendingOp));
+        state.overwrite = true;
+    }
 }
