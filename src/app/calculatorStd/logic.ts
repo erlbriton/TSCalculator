@@ -15,6 +15,7 @@ let result: number = 0; // Сюда будем писать ответ
 export function inputDigit(digit: string): void {
     if (state.error) return;// Деление на "0"
     if (state.overwrite) {// Если на экране "0"
+        const str = result.toFixed(8); 
         state.display = digit;
         state.overwrite = false;
     } else {// (overwrite == false), значит нужно дописывать
@@ -68,7 +69,9 @@ if (state.pendingOp === "/" && second === 0) {
 }
 
 // --- БЛОК СОХРАНЕНИЯ РЕЗУЛЬТАТА ---
-state.display = String(result); // Переводим число обратно в строку для вывода на экран
+if (Math.abs(result) < 0.0000000001 || Math.abs(result) > 9999999999) { 
+state.display = result.toExponential(10).replace(".", ","); // 
+} else state.display = Number.parseFloat(result.toFixed(8)).toString().replace(".", ",");
 state.lastAnswer = result;      // Сохраняем число в память для кнопки ANS
 state.previous = result;        // Делаем результат первым операндом для следующей операции (например, 15 + ...)
 state.pendingOp = null;         // Очищаем отложенную операцию (вычисление завершено)
