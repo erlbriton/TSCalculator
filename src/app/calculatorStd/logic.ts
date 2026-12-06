@@ -1,15 +1,13 @@
 import { state, ActOperation } from "./state";
-import { renderDisplay } from "./render";
+//import { renderDisplay } from "./render";
 
 
 let second: number;
-if (state.overwrite) {
-    second = state.previous!;
-} else {
-    second = Number(state.display.replace(",", "."));// Меняем запятую на точку
-}
-
- // Сюда будем писать ответ
+// if (state.overwrite) {
+//     second = state.previous!;
+// } else {
+//     second = Number(state.display.replace(",", "."));// Меняем запятую на точку
+// }
 
 // Вводим цифру
 export function inputDigit(digit: string): void {
@@ -71,11 +69,7 @@ if (state.pendingOp === "/" && second === 0) {
 }
 
 // --- БЛОК СОХРАНЕНИЯ РЕЗУЛЬТАТА ---
-// ----------------------------------------------------------------------------------------------------------------
-if (Math.abs(result) <= 0.00000001 || Math.abs(result) >= 99999999) { 
-state.display = result.toExponential(8).replace(".", ","); // 
-} else state.display = Number.parseFloat(result.toFixed(10)).toString().replace(".", ",");
-// -----------------------------------------------------------------------------------------------------------------
+state.display = formatNumber(result);
 state.lastAnswer = result;      // Сохраняем число в память для кнопки ANS
 state.previous = result;        // Делаем результат первым операндом для следующей операции (например, 15 + ...)
 state.pendingOp = null;         // Очищаем отложенную операцию (вычисление завершено)
@@ -116,38 +110,26 @@ export function inputSqrt(): void {
         state.display = "error";
         state.error = true;
         return;
-    }
-    
+    }   
     // Форматируем и выводим
-    if (Math.abs(result) <= 0.00000001 || Math.abs(result) >= 99999999) { 
-        state.display = result.toExponential(8).replace(".", ",");
-    } else {
-        state.display = Number.parseFloat(result.toFixed(10)).toString().replace(".", ",");
-    }
-    
+    state.display = formatNumber(result); 
     state.overwrite = true;
+    state.lastAnswer = result;// Сохраняем число в память для кнопки ANS
 }
+
 // Обратная величина
 export function inputReciprocal(): void {
-    if (state.error) return;
-    
+    if (state.error) return;   
     const num = Number(state.display.replace(",", "."));
-    const result = 1 / num;
-    
+    const result = 1 / num;   
     if (!isFinite(result)) {
         state.error = true;
         state.display = "error";
         return; // <--- Ранний выход! Код ниже уже не выполнится
     }
- // -------------------------------------------------------------------------------------------   
-    // Сюда мы попадаем только если ошибки нет. Уровень вложенности минимальный.
-    if (Math.abs(result) <= 0.00000001 || Math.abs(result) >= 99999999) { 
-        state.display = result.toExponential(8).replace(".", ",");
-    } else {
-        state.display = Number.parseFloat(result.toFixed(10)).toString().replace(",", ".");
-    }
- // ---------------------------------------------------------------------------------------------   
+    state.display = formatNumber(result); 
     state.overwrite = true;
+    state.lastAnswer = result;// Сохраняем число в память для кнопки ANS
 }
 
 // Смена знака
@@ -155,7 +137,7 @@ export function inputNegate(): void {
     if (state.error) return;
     const num = Number(state.display.replace(",", "."));
     const result = -1 * num;
-    state.display = String(result);
+    state.display = formatNumber(result);
     state.overwrite = true;
 }
 
@@ -200,20 +182,23 @@ else {// на экране несколько символов
 export function inputAns(): void {
     if (state.error) return;
     const ans = state.lastAnswer;
-
     if (state.overwrite === true) { 
         // Ждем ввода нового числа: перезаписываем экран
-// ----------------------------------------------------------------------------------------
-        if (Math.abs(ans) <= 0.00000001 || Math.abs(ans) >= 99999999) { 
-        state.display = ans.toExponential(8).replace(".", ",");
-    } else {
-        state.display = Number.parseFloat(ans.toFixed(10)).toString().replace(",", ".");
-    }
-// ----------------------------------------------------------------------------------------
-       // state.display = String(ans);
+    state.display = formatNumber(ans);
         state.overwrite = false; // Можно дописывать цифры
     } else {
         // В процессе набора: дописываем в конец
-        state.display += String(ans);
+        state.display += String(ans).replace(".", ",");
     }
+}
+
+// Приводим вывод к 10 разрядом 
+export function formatNumber(result: number): string {
+    let outDisplay: string;  
+    if (Math.abs(result) <= 0.00000001 || Math.abs(result) >= 99999999) { 
+        outDisplay = result.toExponential(8).replace(".", ","); // Присваиваем в outDisplay
+    } else {
+        outDisplay = Number.parseFloat(result.toFixed(10)).toString().replace(".", ","); // Исправлена опечатка
+    }
+    return outDisplay;
 }
