@@ -1,13 +1,9 @@
-// const TYPEBUTTON = ["data-digit", "data-op", "data-action"] as const; // Типы кнопок: цифры, бинарные операции, унарные операции
-// type availableButton = (typeof TYPEBUTTON)[number]; // Новый тип данных "TYPEBUTTON[]"
+// setup.ts
 
-//import { event } from "@tauri-apps/api";
-import { inputDigit,  inputEquals, clear, inputPoint, inputReciprocal, inputNegate, 
-  clearEntry, backspace, inputAns} from "./logic"
-import { inputOp, inputSqrt } from "./logic";
+import { inputDigit,  inputEquals, clear, inputPoint,  
+  clearEntry, backspace, inputAns, applyUnaryOperation, inputOp} from "./logic"
 import { ActOperation } from "./state";
 import { renderDisplay } from "./render";
-
 
 const keypad = document.querySelector<HTMLDivElement>('.keypad');
 
@@ -47,19 +43,19 @@ keypad.addEventListener("click", (event: MouseEvent) => {
         break;
 
       case "sqrt":
-        inputSqrt();
+        applyUnaryOperation(num => Math.sqrt(num));
         renderDisplay();
         console.log("Квадратный корень");
         break;
 
       case "reciprocal":
-        inputReciprocal();
+        applyUnaryOperation(num => 1 / num);
         renderDisplay();
         console.log("Обратная величина");
         break;
 
       case "negate":
-        inputNegate();
+        applyUnaryOperation(num => -1 * num);
         renderDisplay();
         console.log("Смена знака");
         break;
@@ -86,10 +82,6 @@ keypad.addEventListener("click", (event: MouseEvent) => {
         inputAns();
         renderDisplay();
         console.log("Прошлый ответ (ANS)");
-        break;
-
-      case "decimal":
-        console.log("Запятая");
         break;
 
       default:

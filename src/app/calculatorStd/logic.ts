@@ -1,13 +1,6 @@
+// logic.ts
+
 import { state, ActOperation } from "./state";
-//import { renderDisplay } from "./render";
-
-
-let second: number;
-// if (state.overwrite) {
-//     second = state.previous!;
-// } else {
-//     second = Number(state.display.replace(",", "."));// Меняем запятую на точку
-// }
 
 // Вводим цифру
 export function inputDigit(digit: string): void {
@@ -39,6 +32,7 @@ export function inputOp(op: ActOperation): void {
 
 // Считаем результат
 export function inputEquals(): void {
+    let second: number;
     let result: number = 0;
     if (state.error) return;
     if (state.pendingOp === null) return;
@@ -97,50 +91,6 @@ export function inputPoint(): void {
     }
 }
 
-// Квадратный корень
-export function inputSqrt(): void {
-    if (state.error) return;
-    const num = Number(state.display.replace(",", "."));
-    
-    // Считаем результат
-    const result = Math.sqrt(num);
-    
-    // Проверяем на ошибку (корень из отрицательного)
-    if (isNaN(result)) {
-        state.display = "error";
-        state.error = true;
-        return;
-    }   
-    // Форматируем и выводим
-    state.display = formatNumber(result); 
-    state.overwrite = true;
-    state.lastAnswer = result;// Сохраняем число в память для кнопки ANS
-}
-
-// Обратная величина
-export function inputReciprocal(): void {
-    if (state.error) return;   
-    const num = Number(state.display.replace(",", "."));
-    const result = 1 / num;   
-    if (!isFinite(result)) {
-        state.error = true;
-        state.display = "error";
-        return; // <--- Ранний выход! Код ниже уже не выполнится
-    }
-    state.display = formatNumber(result); 
-    state.overwrite = true;
-    state.lastAnswer = result;// Сохраняем число в память для кнопки ANS
-}
-
-// Смена знака
-export function inputNegate(): void {
-    if (state.error) return;
-    const num = Number(state.display.replace(",", "."));
-    const result = -1 * num;
-    state.display = formatNumber(result);
-    state.overwrite = true;
-}
-
 // Очистить ввод
 export function clearEntry(): void {
     if (state.error) return;
@@ -168,7 +118,7 @@ export function clearEntry(): void {
 export function backspace(): void {
     if (state.error) return;
     else if (state.overwrite === true) return;// только что нажали операцию или =
-    else if (state.overwrite === false) {//идет набор числа
+    if (state.overwrite === false) {//идет набор числа
 if ((state.display.length) === 1) {// на дисплее 1 символ
 state.display = "0";// сразу записываем 0
 }
@@ -201,4 +151,22 @@ export function formatNumber(result: number): string {
         outDisplay = Number.parseFloat(result.toFixed(10)).toString().replace(".", ","); // Исправлена опечатка
     }
     return outDisplay;
+}
+
+export function applyUnaryOperation(mathOp: (num: number) => number): void {
+    if (state.error) return;
+    
+    const num = Number(state.display.replace(",", "."));
+    const result = mathOp(num);
+    
+    // Отсекаем и Infinity, и NaN одной проверкой
+    if (!isFinite(result)) {
+        state.error = true;
+        state.display = "error";
+        return;
+    }
+    
+    state.display = formatNumber(result); 
+    state.overwrite = true;
+    state.lastAnswer = result;
 }
