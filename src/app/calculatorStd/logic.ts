@@ -69,9 +69,9 @@ if (state.pendingOp === "/" && second === 0) {
 }
 
 // --- БЛОК СОХРАНЕНИЯ РЕЗУЛЬТАТА ---
-if (Math.abs(result) < 0.0000000001 || Math.abs(result) > 9999999999) { 
-state.display = result.toExponential(10).replace(".", ","); // 
-} else state.display = Number.parseFloat(result.toFixed(8)).toString().replace(".", ",");
+if (Math.abs(result) <= 0.00000001 || Math.abs(result) >= 99999999) { 
+state.display = result.toExponential(8).replace(".", ","); // 
+} else state.display = Number.parseFloat(result.toFixed(10)).toString().replace(".", ",");
 state.lastAnswer = result;      // Сохраняем число в память для кнопки ANS
 state.previous = result;        // Делаем результат первым операндом для следующей операции (например, 15 + ...)
 state.pendingOp = null;         // Очищаем отложенную операцию (вычисление завершено)
