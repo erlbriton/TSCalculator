@@ -19,9 +19,9 @@
 }
 
 .display__value {
-  color: var(--display-color, #995f07);
+  color: var(--display-color, #fe8b17);
   font-size: 85cqh;
-  font-weight: 600;
+  font-weight: 200;
   line-height: 1;
   white-space: nowrap;
   transform: translateY(0.12em);

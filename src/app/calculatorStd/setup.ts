@@ -2,7 +2,8 @@
 // type availableButton = (typeof TYPEBUTTON)[number]; // Новый тип данных "TYPEBUTTON[]"
 
 //import { event } from "@tauri-apps/api";
-import { inputDigit,  inputEquals, clear, inputPoint, inputReciprocal, inputNegate, clearEntry} from "./logic"
+import { inputDigit,  inputEquals, clear, inputPoint, inputReciprocal, inputNegate, 
+  clearEntry, backspace, inputAns} from "./logic"
 import { inputOp, inputSqrt } from "./logic";
 import { ActOperation } from "./state";
 import { renderDisplay } from "./render";
@@ -39,44 +40,58 @@ keypad.addEventListener("click", (event: MouseEvent) => {
         inputEquals();
         renderDisplay();
         break;
+
       case "decimal":
         inputPoint();
         renderDisplay();
         break;
+
       case "sqrt":
         inputSqrt();
         renderDisplay();
         console.log("Квадратный корень");
         break;
+
       case "reciprocal":
         inputReciprocal();
         renderDisplay();
         console.log("Обратная величина");
         break;
+
       case "negate":
         inputNegate();
         renderDisplay();
         console.log("Смена знака");
         break;
+
       case "clear":
         clear();
         renderDisplay();
         console.log("Сброс всего (C)");
         break;
+
       case "clear-entry":
         clearEntry();
         renderDisplay();
         console.log("Очистить ввод (CE)");
         break;
+
       case "backspace":
+        backspace();
+        renderDisplay();
         console.log("Удалить символ (←)");
         break;
+
       case "ans":
+        inputAns();
+        renderDisplay();
         console.log("Прошлый ответ (ANS)");
         break;
+
       case "decimal":
         console.log("Запятая");
         break;
+
       default:
         console.log("Неизвестное действие");
     }

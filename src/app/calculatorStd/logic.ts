@@ -9,13 +9,14 @@ if (state.overwrite) {
     second = Number(state.display.replace(",", "."));// Меняем запятую на точку
 }
 
-let result: number = 0; // Сюда будем писать ответ
+ // Сюда будем писать ответ
 
 // Вводим цифру
 export function inputDigit(digit: string): void {
+   // let result: number = 0;
     if (state.error) return;// Деление на "0"
     if (state.overwrite) {// Если на экране "0"
-        const str = result.toFixed(8); 
+        //const str = result.toFixed(8); 
         state.display = digit;
         state.overwrite = false;
     } else {// (overwrite == false), значит нужно дописывать
@@ -40,6 +41,7 @@ export function inputOp(op: ActOperation): void {
 
 // Считаем результат
 export function inputEquals(): void {
+    let result: number = 0;
     if (state.error) return;
     if (state.pendingOp === null) return;
     if (state.overwrite) {
@@ -69,9 +71,11 @@ if (state.pendingOp === "/" && second === 0) {
 }
 
 // --- БЛОК СОХРАНЕНИЯ РЕЗУЛЬТАТА ---
+// ----------------------------------------------------------------------------------------------------------------
 if (Math.abs(result) <= 0.00000001 || Math.abs(result) >= 99999999) { 
 state.display = result.toExponential(8).replace(".", ","); // 
 } else state.display = Number.parseFloat(result.toFixed(10)).toString().replace(".", ",");
+// -----------------------------------------------------------------------------------------------------------------
 state.lastAnswer = result;      // Сохраняем число в память для кнопки ANS
 state.previous = result;        // Делаем результат первым операндом для следующей операции (например, 15 + ...)
 state.pendingOp = null;         // Очищаем отложенную операцию (вычисление завершено)
@@ -103,23 +107,46 @@ export function inputPoint(): void {
 export function inputSqrt(): void {
     if (state.error) return;
     const num = Number(state.display.replace(",", "."));
+    
+    // Считаем результат
     const result = Math.sqrt(num);
-    state.display = String(result);
-    // Проверяем, что корень брался не из отрицательного числа
+    
+    // Проверяем на ошибку (корень из отрицательного)
     if (isNaN(result)) {
-    state.display = "error";
-    state.error = true;
-    return;
+        state.display = "error";
+        state.error = true;
+        return;
+    }
+    
+    // Форматируем и выводим
+    if (Math.abs(result) <= 0.00000001 || Math.abs(result) >= 99999999) { 
+        state.display = result.toExponential(8).replace(".", ",");
+    } else {
+        state.display = Number.parseFloat(result.toFixed(10)).toString().replace(".", ",");
+    }
+    
+    state.overwrite = true;
 }
-state.overwrite = true;
-}
-
 // Обратная величина
 export function inputReciprocal(): void {
     if (state.error) return;
+    
     const num = Number(state.display.replace(",", "."));
     const result = 1 / num;
-    state.display = String(result);
+    
+    if (!isFinite(result)) {
+        state.error = true;
+        state.display = "error";
+        return; // <--- Ранний выход! Код ниже уже не выполнится
+    }
+ // -------------------------------------------------------------------------------------------   
+    // Сюда мы попадаем только если ошибки нет. Уровень вложенности минимальный.
+    if (Math.abs(result) <= 0.00000001 || Math.abs(result) >= 99999999) { 
+        state.display = result.toExponential(8).replace(".", ",");
+    } else {
+        state.display = Number.parseFloat(result.toFixed(10)).toString().replace(",", ".");
+    }
+ // ---------------------------------------------------------------------------------------------   
     state.overwrite = true;
 }
 
@@ -152,5 +179,41 @@ export function clearEntry(): void {
     else if (state.pendingOp !== null && state.overwrite === false) {
         state.display = `${state.previous} ${state.pendingOp}`;
         state.overwrite = true;
+    }
+}
+
+// Стереть последний симво (Backspace)
+export function backspace(): void {
+    if (state.error) return;
+    else if (state.overwrite === true) return;// только что нажали операцию или =
+    else if (state.overwrite === false) {//идет набор числа
+if ((state.display.length) === 1) {// на дисплее 1 символ
+state.display = "0";// сразу записываем 0
+}
+else {// на экране несколько символов
+    state.display = state.display.slice(0, -1);// удаляем последний символ
+} 
+}
+    }
+
+ //   ANS (Прошлый ответ)
+export function inputAns(): void {
+    if (state.error) return;
+    const ans = state.lastAnswer;
+
+    if (state.overwrite === true) { 
+        // Ждем ввода нового числа: перезаписываем экран
+// ----------------------------------------------------------------------------------------
+        if (Math.abs(ans) <= 0.00000001 || Math.abs(ans) >= 99999999) { 
+        state.display = ans.toExponential(8).replace(".", ",");
+    } else {
+        state.display = Number.parseFloat(ans.toFixed(10)).toString().replace(",", ".");
+    }
+// ----------------------------------------------------------------------------------------
+       // state.display = String(ans);
+        state.overwrite = false; // Можно дописывать цифры
+    } else {
+        // В процессе набора: дописываем в конец
+        state.display += String(ans);
     }
 }
