@@ -2,7 +2,7 @@
 
 import { inputDigit,  inputEquals, clear, inputPoint,  
   clearEntry, backspace, inputAns, applyUnaryOperation, inputOp} from "./logic"
-import { ActOperation } from "./state";
+import { ActOperation, state } from "./state";
 import { renderDisplay } from "./render";
 
 const keypad = document.querySelector<HTMLDivElement>('.keypad');
@@ -91,3 +91,26 @@ keypad.addEventListener("click", (event: MouseEvent) => {
   }
 })
 };
+
+export function loadСlipboard() : void {
+  window.addEventListener("keydown", async (event: KeyboardEvent) => {
+  // Если зажат Ctrl
+  event.preventDefault();// Запрещаем браузеру стандартное поведение
+    if (event.ctrlKey) {
+        if (event.key === "c") {
+            event.preventDefault();
+            // Копирование (ждем выполнения)
+            await navigator.clipboard.writeText(state.display);
+        }
+        event.preventDefault();// Запрещаем браузеру стандартное поведение
+        if (event.key === "v") {
+            event.preventDefault();
+            // Вставка (ждем получения текста)
+            const text = await navigator.clipboard.readText();
+            
+            // ТУТ ТВОЯ ПРОВЕРКА ТЕКСТА
+            // Если text валидное число -> state.display = text
+        }
+    }
+});
+}
