@@ -1,4 +1,4 @@
-const OPERATION = ["+", "-", "*", "/", null]  as const;// Константный массив операций с двумя операндами
+const OPERATION = ["+", "-", "*", "/", "^", null]  as const;// Константный массив операций с двумя операндами
 export type ActOperation = (typeof OPERATION)[number]; // Новый тип данных  "OPERATION[]"
 
 export type CalcState = {

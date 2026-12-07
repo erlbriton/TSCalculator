@@ -35,7 +35,7 @@
 }
 
 .key--zero {
-  grid-column: span 2;
+  grid-column: span 1;
 }
 
 .key--eq {
@@ -96,6 +96,10 @@
 
 [data-op="+"] {
   background-color: #4b827d;
+}
+
+[data-op="^"] {
+  background-color: #a246b0;
 }
 /* Выравниваем строки в кнопках*/
 button {

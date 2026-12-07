@@ -53,13 +53,16 @@ export function inputEquals(): void {
         case "*":
             result = state.previous! * second; // Умножение
             break;
+        case "^":
+            result = Math.pow(state.previous!, second);
+            break;
 
     }
-    // --- БЛОК ПРОВЕРКИ ОШИБКИ ---
-if (state.pendingOp === "/" && second === 0) {
-    state.display = "error"; // Выводим текст ошибки на экран
-    state.error = true;      // Включаем глобальный флаг ошибки (калькулятор заблокирован до сброса)
-    return;                  // Экстренный выход, чтобы не портить state результатом деления
+ //  --- БЛОК ПРОВЕРКИ ОШИБКИ (универсальный) ---
+if (!isFinite(result)) {
+    state.display = "error"; 
+    state.error = true;      
+    return;                  
 }
 
 // --- БЛОК СОХРАНЕНИЯ РЕЗУЛЬТАТА ---
