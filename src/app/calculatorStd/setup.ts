@@ -1,7 +1,7 @@
 // setup.ts
 
 import { inputDigit,  inputEquals, clear, inputPoint,  
-  clearEntry, backspace, inputAns, applyUnaryOperation, inputOp} from "./logic"
+  clearEntry, backspace, inputAns, applyUnaryOperation, inputOp, formatNumber } from "./logic"
 import { ActOperation, state } from "./state";
 import { renderDisplay } from "./render";
 
@@ -95,22 +95,51 @@ keypad.addEventListener("click", (event: MouseEvent) => {
 export function loadСlipboard() : void {
   window.addEventListener("keydown", async (event: KeyboardEvent) => {
   // Если зажат Ctrl
-  event.preventDefault();// Запрещаем браузеру стандартное поведение
     if (event.ctrlKey) {
-        if (event.key === "c") {
-            event.preventDefault();
+        if (event.key === "c" || event.key === "с") {
+            event.preventDefault();// Запрещаем браузеру стандартное поведение
             // Копирование (ждем выполнения)
             await navigator.clipboard.writeText(state.display);
         }
         event.preventDefault();// Запрещаем браузеру стандартное поведение
-        if (event.key === "v") {
-            event.preventDefault();
-            // Вставка (ждем получения текста)
+        if (event.key === "v" || event.key === "м") {
+            event.preventDefault();// Запрещаем браузеру стандартное поведение
             const text = await navigator.clipboard.readText();
             
-            // ТУТ ТВОЯ ПРОВЕРКА ТЕКСТА
-            // Если text валидное число -> state.display = text
+            if (isValidCalculatorInput(text)) {
+                // 1. Убираем пробелы и меняем запятую на точку для Number()
+                const normalized = text.trim().replace(",", ".");
+                // 2. Превращаем в число (отсекаются нули) и форматируем обратно в строку
+                state.display = formatNumber(Number(normalized));
+                
+                state.overwrite = false;
+                renderDisplay();
+            }
         }
     }
 });
+}isValidCalculatorInput
+
+function isValidCalculatorInput(text: string): boolean {
+    // 1. Убираем пробелы по краям
+    const cleanText = text.trim();
+    if (cleanText === "") return false;
+
+    // 2. Меняем запятую на точку
+    const normalized = cleanText.replace(",", ".");
+
+    // 3. Конвертируем в число
+    const num = Number(normalized);
+
+    // 4 и 5. Проверка на NaN и Infinity (как в C: isfinite)
+    if (isNaN(num) || !isFinite(num)) {
+        return false;
+    }
+
+    // 6. Защита от переполнения экрана (лимит 10 символов)
+    // if (cleanText.length > 10) {
+    //     return false;
+    // }
+
+    return true;
 }
