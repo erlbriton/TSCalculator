@@ -113,33 +113,54 @@ export function loadСlipboard() : void {
                 state.display = formatNumber(Number(normalized));
                 
                 state.overwrite = false;
-                renderDisplay();
+                renderDisplay();            
             }
-        }
+      }
     }
-});
-}isValidCalculatorInput
+    // Ловим нажатия цифровых клавишь
+    if (event.key >= "0" && event.key <= "9") {
+      inputDigit(event.key);
+      renderDisplay();
+      return; // выходим, чтобы не проверять другие условия
+    }
+    // Ловим нажатия клавишь операций
+    if (["+", "-", "*", "/"].includes(event.key)) {
+      inputOp(event.key as ActOperation)
+      renderDisplay();
+      return; // выходим, чтобы не проверять другие условия
+    }
+
+    // Ловим нажатие точки или запятой
+    if (event.key === "." || event.key === ",") {
+      inputPoint();
+      renderDisplay();
+      return; // выходим, чтобы не проверять другие условия
+    }
+
+    //  Ловим нажатие = и Enter
+    if (event.key === "=" || event.key === "Enter") {
+      inputEquals()
+      renderDisplay();
+      return; // выходим, чтобы не проверять другие условия
+    }
+  });
+} isValidCalculatorInput
+
 
 function isValidCalculatorInput(text: string): boolean {
-    // 1. Убираем пробелы по краям
-    const cleanText = text.trim();
-    if (cleanText === "") return false;
+  // 1. Убираем пробелы по краям
+  const cleanText = text.trim();
+  if (cleanText === "") return false;
 
-    // 2. Меняем запятую на точку
-    const normalized = cleanText.replace(",", ".");
+  // 2. Меняем запятую на точку
+  const normalized = cleanText.replace(",", ".");
 
-    // 3. Конвертируем в число
-    const num = Number(normalized);
+  // 3. Конвертируем в число
+  const num = Number(normalized);
 
-    // 4 и 5. Проверка на NaN и Infinity (как в C: isfinite)
-    if (isNaN(num) || !isFinite(num)) {
-        return false;
-    }
-
-    // 6. Защита от переполнения экрана (лимит 10 символов)
-    // if (cleanText.length > 10) {
-    //     return false;
-    // }
-
-    return true;
+  // 4 и 5. Проверка на NaN и Infinity (как в C: isfinite)
+  if (isNaN(num) || !isFinite(num)) {
+    return false;
+  }
+  return true;
 }
