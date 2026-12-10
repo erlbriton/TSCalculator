@@ -4,6 +4,7 @@ import { inputDigit,  inputEquals, clear, inputPoint,
   clearEntry, backspace, inputAns, applyUnaryOperation, inputOp, formatNumber } from "./logic"
 import { ActOperation, state } from "./state";
 import { renderDisplay } from "./render";
+import { writeText, readText } from '@tauri-apps/plugin-clipboard-manager';
 
 const keypad = document.querySelector<HTMLDivElement>('.keypad');
 
@@ -19,14 +20,12 @@ keypad.addEventListener("click", (event: MouseEvent) => {
   if (d.digit !== undefined) {
     inputDigit(d.digit);// Определяем цифру
     renderDisplay(); // Выводим в дисплей число
-    console.log("Цифра:", d.digit);
     return;
   }
   
   if (d.op !== undefined) {
     inputOp(d.op as ActOperation); 
     renderDisplay(); // Выводим в дисплей операцию
-    console.log("Операция:", d.op);
     return;
   }
 
@@ -45,107 +44,116 @@ keypad.addEventListener("click", (event: MouseEvent) => {
       case "sqrt":
         applyUnaryOperation(num => Math.sqrt(num));
         renderDisplay();
-        console.log("Квадратный корень");
         break;
 
       case "reciprocal":
         applyUnaryOperation(num => 1 / num);
         renderDisplay();
-        console.log("Обратная величина");
         break;
 
       case "negate":
         applyUnaryOperation(num => -1 * num);
         renderDisplay();
-        console.log("Смена знака");
         break;
 
       case "clear":
         clear();
         renderDisplay();
-        console.log("Сброс всего (C)");
         break;
 
       case "clear-entry":
         clearEntry();
         renderDisplay();
-        console.log("Очистить ввод (CE)");
         break;
 
       case "backspace":
         backspace();
         renderDisplay();
-        console.log("Удалить символ (←)");
         break;
 
       case "ans":
         inputAns();
         renderDisplay();
-        console.log("Прошлый ответ (ANS)");
         break;
 
       default:
-        console.log("Неизвестное действие");
     }
     return;
   }
 })
 };
 
-export function loadСlipboard() : void {
+export function loadClipboard(): void {
   window.addEventListener("keydown", async (event: KeyboardEvent) => {
-  // Если зажат Ctrl
+    let key = event.key;
+
+    // 1. Блок Ctrl (ранний выход, чтобы не проверять остальное)
     if (event.ctrlKey) {
-        if (event.key === "c" || event.key === "с") {
-            event.preventDefault();// Запрещаем браузеру стандартное поведение
-            // Копирование (ждем выполнения)
-            await navigator.clipboard.writeText(state.display);
-        }
-        event.preventDefault();// Запрещаем браузеру стандартное поведение
-        if (event.key === "v" || event.key === "м") {
-            event.preventDefault();// Запрещаем браузеру стандартное поведение
-            const text = await navigator.clipboard.readText();
-            
-            if (isValidCalculatorInput(text)) {
-                // 1. Убираем пробелы и меняем запятую на точку для Number()
-                const normalized = text.trim().replace(",", ".");
-                // 2. Превращаем в число (отсекаются нули) и форматируем обратно в строку
-                state.display = formatNumber(Number(normalized));
-                
-                state.overwrite = false;
-                renderDisplay();            
-            }
+      if (key === "c" || key === "с") {
+        event.preventDefault();
+        await writeText(state.display); // <--- ИЗМЕНЕНО ЗДЕСЬ
+        return;
       }
-    }
-    // Ловим нажатия цифровых клавишь
-    if (event.key >= "0" && event.key <= "9") {
-      inputDigit(event.key);
-      renderDisplay();
-      return; // выходим, чтобы не проверять другие условия
-    }
-    // Ловим нажатия клавишь операций
-    if (["+", "-", "*", "/"].includes(event.key)) {
-      inputOp(event.key as ActOperation)
-      renderDisplay();
-      return; // выходим, чтобы не проверять другие условия
+      
+      if (key === "v" || key === "м") {
+        event.preventDefault();
+        const text = await readText(); // <--- ИЗМЕНЕНО ЗДЕСЬ
+        
+        // Добавлена проверка text !== null (плагин Tauri может вернуть null)
+        if (text !== null && isValidCalculatorInput(text)) {
+          const normalized = text.trim().replace(",", ".");
+          state.display = formatNumber(Number(normalized));
+          state.overwrite = false;
+          renderDisplay();            
+        }
+        return;
+      }     
+      return;
     }
 
-    // Ловим нажатие точки или запятой
-    if (event.key === "." || event.key === ",") {
+    // 2. Блок цифр
+    if (key >= "0" && key <= "9") {
+      inputDigit(key);
+      renderDisplay();
+      return; 
+    }
+
+    // 3. Блок операций (с подменой : на ^)
+    if (key === ":") {
+      key = "^";
+    }
+    if (["+", "-", "*", "/", "^"].includes(key)) {
+      event.preventDefault(); // Защита от слэша
+      inputOp(key as ActOperation);
+      renderDisplay();
+      return; 
+    }
+
+    // 4. Блок точки/запятой
+    if (key === "." || key === ",") {
+      event.preventDefault(); // Защита от фокуса на кнопке
       inputPoint();
       renderDisplay();
-      return; // выходим, чтобы не проверять другие условия
+      return; 
     }
 
-    //  Ловим нажатие = и Enter
-    if (event.key === "=" || event.key === "Enter") {
-      inputEquals()
+    // 5. Блок равно/Enter
+    if (key === "=" || key === "Enter") {
+      event.preventDefault(); 
+      inputEquals();
       renderDisplay();
-      return; // выходим, чтобы не проверять другие условия
+      return; 
+    }
+
+    // 6. Блок Backspace
+    if (key === "Backspace") {
+      event.preventDefault(); 
+      backspace();
+      renderDisplay();
+      return; 
     }
   });
-} isValidCalculatorInput
-
+}
 
 function isValidCalculatorInput(text: string): boolean {
   // 1. Убираем пробелы по краям

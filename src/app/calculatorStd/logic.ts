@@ -56,6 +56,8 @@ export function inputEquals(): void {
         case "^":
             result = Math.pow(state.previous!, second);
             break;
+        default:
+            console.log("Неизвестное действие");
 
     }
  //  --- БЛОК ПРОВЕРКИ ОШИБКИ (универсальный) ---
@@ -117,7 +119,7 @@ export function clearEntry(): void {
     }
 }
 
-// Стереть последний симво (Backspace)
+// Стереть последний символ (Backspace)
 export function backspace(): void {
     if (state.error) return;
     else if (state.overwrite === true) return;// только что нажали операцию или =
@@ -158,6 +160,7 @@ export function formatNumber(result: number): string {
 
 export function applyUnaryOperation(mathOp: (num: number) => number): void {
     if (state.error) return;
+    if (state.overwrite === true && state.pendingOp !== null) return;// Для того, чтобы после "=" работали унарные операции
     
     const num = Number(state.display.replace(",", "."));
     const result = mathOp(num);
