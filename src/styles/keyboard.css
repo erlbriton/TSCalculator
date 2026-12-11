@@ -108,3 +108,9 @@ button {
   justify-content: center;
   text-align: center;
 }
+
+.key--active {
+  background-color: #b9ad0b;
+  border: 5px solid  #05a021;
+
+}
