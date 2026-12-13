@@ -114,3 +114,16 @@ button {
   border: 5px solid  #05a021;
 
 }
+
+/* Это для внешнего вида (растягивание) */
+.calc-mode {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+}
+
+/* Это для скрытия */
+.hidden {
+  display: none !important; 
+}
