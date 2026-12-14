@@ -1,6 +1,7 @@
 import { initTheme } from "./app/colorsSwitch";
 import { loadKey, loadClipboard } from "./app/calculatorStd/setup";
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { setupBitGrid } from './app/calculatorPrg/bitGrid';
 
 const appWindow = getCurrentWindow();
 
@@ -17,3 +18,4 @@ document.getElementById("win-close")?.addEventListener("click", () => {
 initTheme();
 loadKey();
 loadClipboard();
+setupBitGrid();

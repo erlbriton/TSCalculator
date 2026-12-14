@@ -127,3 +127,32 @@ button {
 .hidden {
   display: none !important; 
 }
+
+/* Панель битов */
+.bit-panel {
+    background-color: #dce4ec; /* светло-серо-голубой как на референсе */
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-family: monospace;
+    font-size: 1.2rem;
+    user-select: none;
+}
+
+/* Строка из 32 битов */
+.bit-row {
+    display: grid;
+    grid-template-columns: repeat(32, 1fr); /* 32 равные колонки */
+    text-align: center;
+    color: #2c5aa0; /* синий цвет нулей/единиц */
+    margin-bottom: 2px;
+}
+
+/* Подписи под строкой (63, 47, 32) */
+.bit-labels {
+    display: flex;
+    justify-content: space-between; /* разносит подписи по краям и центру */
+    color: #333;
+    font-size: 0.75rem;
+    margin-bottom: 8px;
+}

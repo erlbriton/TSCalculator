@@ -5,6 +5,10 @@ html[data-theme="light"] {
   --text-main: #111111;
   --btn-bg: #e4e4e7;
   --btn-hover: #d4d4d8;
+
+  --bit-panel-bg: #dce4ec;
+  --bit-value-color: #2c5aa0;
+  --bit-label-color: #333333;
 }
 
 /* 2. Тёмная тема */
@@ -14,6 +18,10 @@ html[data-theme="dark"] {
   --text-main: #f4f4f5;
   --btn-bg: #6e6e6e;
   --btn-hover: #3f3f46;
+
+  --bit-panel-bg: #4f4f4f;
+  --bit-value-color: #ffd166;
+  --bit-label-color: #d4d4d8;
 }
 
 /* 3. Зелёная тема */
@@ -23,6 +31,10 @@ html[data-theme="green"] {
   --text-main: #e6f5ec;
   --btn-bg: #224d32;
   --btn-hover: #2d6643;
+
+  --bit-panel-bg: #102919;
+  --bit-value-color: #7ce38b;
+  --bit-label-color: #a5d6a7;
 }
 
 /* 4. Синяя тема */
@@ -32,6 +44,10 @@ html[data-theme="blue"] {
   --text-main: #e3f0ff;
   --btn-bg: #203d66;
   --btn-hover: #2b5288;
+
+  --bit-panel-bg: #102139;
+  --bit-value-color: #64b5f6;
+  --bit-label-color: #90caf9;
 }
 
 /* 5. Красная тема */
@@ -41,6 +57,10 @@ html[data-theme="red"] {
   --text-main: #ffe4e8;
   --btn-bg: #57222a;
   --btn-hover: #732d38;
+
+  --bit-panel-bg: #341318;
+  --bit-value-color: #ff8a80;
+  --bit-label-color: #ffcdd2;
 }
 
 body {
@@ -55,4 +75,19 @@ button {
 
 button:hover {
   background-color: var(--btn-hover);
+}
+
+.bit-panel {
+    background-color: var(--bit-panel-bg);
+    /* остальное без изменений */
+}
+
+.bit-row {
+    color: var(--bit-value-color);
+    /* остальное без изменений */
+}
+
+.bit-labels {
+    color: var(--bit-label-color);
+    /* остальное без изменений */
 }
